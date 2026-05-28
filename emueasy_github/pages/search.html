@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EmuEasy — Search Results</title>
+  <!-- ADSENSE: uncomment after approval
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    body { padding-bottom: 3rem; }
+
+    /* Search bar on results page */
+    .search-section {
+      padding: 1.25rem 1.5rem 1rem;
+      border-bottom: .5px solid var(--border);
+      background: var(--bg1);
+      position: sticky;
+      top: 54px;
+      z-index: 50;
+    }
+    .search-wrap { position: relative; max-width: 600px; }
+    .search-input {
+      width: 100%; background: var(--bg2); border: .5px solid var(--border2);
+      border-radius: 10px; padding: .65rem 3rem .65rem 2.5rem;
+      font-size: 14px; color: var(--text1); font-family: inherit;
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .search-input::placeholder { color: var(--text3); }
+    .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); opacity: .4; pointer-events: none; }
+    .search-clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: var(--bg4); border: none; border-radius: 5px; width: 22px; height: 22px; display: none; align-items: center; justify-content: center; cursor: pointer; color: var(--text3); }
+
+    /* Results header */
+    .results-header {
+      padding: 1.25rem 1.5rem .75rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+    }
+    .results-count { font-size: 13px; color: var(--text3); }
+    .results-count strong { color: var(--text1); font-weight: 500; }
+
+    /* Filter tabs */
+    .filter-row { display: flex; gap: 6px; padding: 0 1.5rem .75rem; flex-wrap: wrap; }
+    .filter-btn {
+      font-size: 12px; padding: 5px 12px; border-radius: 6px;
+      border: .5px solid var(--border2); background: var(--bg2);
+      color: var(--text3); cursor: pointer; font-family: inherit; transition: all .15s;
+    }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Results grid — larger cards for search page */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      padding: 0 1.5rem;
+    }
+
+    /* Bigger cards than homepage */
+    .result-card {
+      background: var(--bg2); border-radius: var(--radius-lg);
+      overflow: hidden; cursor: pointer;
+      border: .5px solid var(--border);
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      position: relative;
+    }
+    .result-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .result-card.modern:hover {
+      border-color: var(--red);
+      box-shadow: 0 0 18px rgba(239,68,68,.2);
+    }
+    .result-thumb {
+      width: 100%; aspect-ratio: 3/4;
+      object-fit: cover; background: var(--bg3); display: block;
+    }
+    .result-thumb-placeholder {
+      width: 100%; aspect-ratio: 3/4;
+      background: var(--bg3); display: flex;
+      align-items: center; justify-content: center;
+    }
+    .result-body { padding: 9px 10px 11px; }
+    .result-title {
+      font-size: 13px; font-weight: 500; color: var(--text1);
+      margin-bottom: 4px; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .result-meta { font-size: 11px; color: var(--text3); margin-bottom: 5px; }
+    .result-emu {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+      background: var(--accent-subtle); color: var(--accent); display: inline-block;
+    }
+    .result-emu.modern-badge {
+      background: var(--red-bg); color: var(--red);
+    }
+    .modern-x {
+      position: absolute; top: 7px; right: 7px;
+      width: 22px; height: 22px; background: var(--red);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,.5);
+    }
+    .result-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.85) 0%, transparent 50%);
+      opacity: 0; transition: opacity .2s;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 8px;
+    }
+    .result-card:hover .result-overlay { opacity: 1; }
+    .result-overlay-btn {
+      font-size: 11px; font-weight: 600; color: #fff;
+      background: var(--accent); border: none; border-radius: 5px;
+      padding: 5px 0; text-align: center; font-family: inherit; width: 100%;
+    }
+    .result-card.modern .result-overlay-btn { background: var(--red); }
+
+    /* No results */
+    .no-results {
+      padding: 3rem 1.5rem; text-align: center; color: var(--text3);
+    }
+    .no-results h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 600; color: var(--text2); margin-bottom: .5rem; }
+    .no-results p { font-size: 13px; line-height: 1.6; }
+
+    /* Loading skeletons */
+    .skel-card { background: var(--bg2); border-radius: var(--radius-lg); overflow: hidden; }
+    .skel-thumb { width: 100%; aspect-ratio: 3/4; }
+    .skel-body { padding: 9px 10px 11px; }
+
+    /* Load more */
+    .load-more-wrap { padding: 1.5rem; text-align: center; }
+    .load-more-btn {
+      background: var(--bg2); border: .5px solid var(--border2);
+      border-radius: var(--radius-md); padding: .7rem 2rem;
+      font-size: 13px; color: var(--text2); cursor: pointer;
+      font-family: inherit; transition: all .15s;
+    }
+    .load-more-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Fullscreen modern popup */
+    .fs-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.93); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(10px); padding: 1rem; overflow-y: auto; }
+    .fs-overlay.open { display: flex; }
+    .fs-popup { background: var(--bg1); border: .5px solid var(--border2); border-radius: 16px; width: 100%; max-width: 480px; animation: fsPopUp .3s cubic-bezier(.175,.885,.32,1.275); }
+    @keyframes fsPopUp { from { transform: scale(.88) translateY(24px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+    .fs-popup-img { width: 100%; height: 150px; object-fit: cover; border-radius: 16px 16px 0 0; display: block; }
+    .fs-popup-body { padding: 1.4rem; }
+    .fs-popup-icon { width: 46px; height: 46px; background: var(--red-bg); border: .5px solid var(--red-border); border-radius: 11px; display: flex; align-items: center; justify-content: center; margin-bottom: .85rem; }
+    .fs-popup-title { font-family: 'Rajdhani', sans-serif; font-size: 1.45rem; font-weight: 700; margin-bottom: .35rem; color: var(--text1); }
+    .fs-popup-desc { font-size: 13px; color: var(--text3); line-height: 1.65; margin-bottom: 1rem; }
+    .fs-section-label { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--text3); font-weight: 600; margin-bottom: .6rem; }
+    .deal-loading { font-size: 12px; color: var(--text3); padding: .4rem 0; display: flex; align-items: center; gap: 8px; }
+    .deal-spinner { width: 14px; height: 14px; border: 1.5px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .deal-rating { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 6px; margin-bottom: .6rem; }
+    .deal-history { font-size: 11px; color: var(--text3); margin-bottom: .65rem; }
+    .deal-history strong { color: var(--green); }
+    .deal-row { display: flex; align-items: center; justify-content: space-between; padding: .55rem .75rem; border-radius: 8px; border: .5px solid var(--border2); background: var(--bg2); margin-bottom: .4rem; text-decoration: none; transition: border-color .15s, background .15s; }
+    .deal-row:hover { border-color: var(--accent); background: var(--bg3); }
+    .deal-left { display: flex; align-items: center; gap: 8px; }
+    .deal-store-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+    .deal-store-name { font-size: 12px; font-weight: 500; color: var(--text1); }
+    .deal-right { display: flex; align-items: center; gap: 6px; }
+    .deal-price { font-size: 13px; font-weight: 700; color: var(--green); }
+    .deal-original { font-size: 11px; color: var(--text3); text-decoration: line-through; }
+    .deal-pct { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: rgba(34,197,94,.12); color: var(--green); }
+    .store-link { display: flex; align-items: center; justify-content: space-between; padding: .6rem .8rem; border-radius: 8px; border: .5px solid var(--border2); background: var(--bg2); text-decoration: none; margin-bottom: .4rem; transition: border-color .15s, background .15s; }
+    .store-link:hover { border-color: var(--accent); background: var(--bg3); }
+    .store-link-left { display: flex; align-items: center; gap: 9px; }
+    .store-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+    .store-name { font-size: 12px; font-weight: 500; color: var(--text1); }
+    .store-desc { font-size: 11px; color: var(--text3); margin-top: 1px; }
+    .store-arrow { color: var(--accent); font-size: 13px; }
+    .fs-popup-close { width: 100%; background: none; border: .5px solid var(--border2); border-radius: 9px; padding: .6rem; font-size: 13px; color: var(--text3); cursor: pointer; font-family: inherit; margin-top: .5rem; transition: color .15s; }
+    .fs-popup-close:hover { color: var(--text2); }
+
+    .ad-slot { background: var(--bg2); border: .5px dashed var(--border2); border-radius: var(--radius-md); padding: 1rem; text-align: center; color: var(--text3); font-size: 12px; margin: 0 1.5rem 1rem; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="back-btn" id="backBtn">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="#636363" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back
+  </button>
+  <a class="logo" href="../index.html">
+    <svg class="logo-svg" viewBox="0 0 30 30" fill="none"><rect width="30" height="30" rx="8" fill="#8B5CF6"/><path d="M6 15c0-4.4 3.6-8 8-8h2c4.4 0 8 3.6 8 8s-3.6 8-8 8h-2c-4.4 0-8-3.6-8-8z" fill="#6d46d4"/><rect x="13" y="11" width="1.5" height="5" rx=".75" fill="white"/><rect x="11" y="13" width="5" height="1.5" rx=".75" fill="white"/><circle cx="20" cy="13" r="1.2" fill="white" opacity=".9"/><circle cx="22.5" cy="15.5" r="1.2" fill="white" opacity=".9"/><circle cx="17.5" cy="15.5" r="1.2" fill="white" opacity=".9"/><circle cx="20" cy="18" r="1.2" fill="white" opacity=".9"/></svg>
+    <span class="logo-text">Emu<span>Easy</span></span>
+  </a>
+  <div style="width:60px"></div>
+</nav>
+
+<!-- STICKY SEARCH BAR -->
+<div class="search-section">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="#636363" stroke-width="1.5"/><path d="M10 10l3.5 3.5" stroke="#636363" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search any game..." autocomplete="off"/>
+    <button class="search-clear" id="searchClear">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2L2 8" stroke="#636363" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- RESULTS HEADER -->
+<div class="results-header">
+  <div class="results-count" id="resultsCount">Searching...</div>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-row" id="filterRow">
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="retro">Retro only</button>
+  <button class="filter-btn" data-filter="modern">Modern only</button>
+</div>
+
+<!-- AD SLOT -->
+<div class="ad-slot">Advertisement</div>
+
+<!-- RESULTS GRID -->
+<div class="results-grid" id="resultsGrid"></div>
+
+<!-- LOAD MORE -->
+<div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+  <button class="load-more-btn" id="loadMoreBtn">Load more results</button>
+</div>
+
+<!-- FULLSCREEN MODERN POPUP -->
+<div class="fs-overlay" id="modernOverlay">
+  <div class="fs-popup">
+    <img id="popupImg" class="fs-popup-img" src="" alt="" style="display:none;" onerror="this.style.display='none'"/>
+    <div class="fs-popup-body">
+      <div class="fs-popup-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#ef4444" stroke-width="1.5"/><path d="M8 8l6 6M14 8l-6 6" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="fs-popup-title" id="popupTitle">Can't be emulated</div>
+      <div class="fs-popup-desc" id="popupDesc">This game is too recent to emulate legally.</div>
+      <div id="dealSection" style="display:none;">
+        <div class="fs-section-label">⭐ Live prices via CheapShark</div>
+        <div id="dealRating"></div>
+        <div id="dealHistory"></div>
+        <div id="dealRows"><div class="deal-loading"><div class="deal-spinner"></div>Checking live prices...</div></div>
+      </div>
+      <div id="storeSection" style="display:none;">
+        <div class="fs-section-label">Official stores</div>
+        <div id="storeLinks"></div>
+      </div>
+      <button class="fs-popup-close" id="popupCloseBtn">← Back to results</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+var params = new URLSearchParams(window.location.search);
+var query = params.get('q') || '';
+var currentPage = 1;
+var totalCount = 0;
+var allResults = [];
+var activeFilter = 'all';
+var searchTimer = null;
+var currentPopupGame = null;
+
+// ---- INIT ----
+document.getElementById('backBtn').addEventListener('click', function() { window.history.back(); });
+
+// Pre-fill search bar
+var input = document.getElementById('searchInput');
+input.value = query;
+
+// Search bar on results page
+input.addEventListener('input', function() {
+  clearTimeout(searchTimer);
+  var val = this.value.trim();
+  var clear = document.getElementById('searchClear');
+  clear.style.display = val.length > 0 ? 'flex' : 'none';
+  if (val.length > 1) {
+    searchTimer = setTimeout(function() {
+      query = val;
+      currentPage = 1;
+      allResults = [];
+      history.replaceState(null, '', '?q=' + encodeURIComponent(val));
+      document.title = 'EmuEasy — Search: ' + val;
+      doSearch(val, 1, false);
+    }, 400);
+  }
+});
+input.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim().length > 1) {
+    clearTimeout(searchTimer);
+    query = this.value.trim();
+    currentPage = 1;
+    allResults = [];
+    history.replaceState(null, '', '?q=' + encodeURIComponent(query));
+    document.title = 'EmuEasy — Search: ' + query;
+    doSearch(query, 1, false);
+  }
+});
+document.getElementById('searchClear').addEventListener('click', function() {
+  input.value = '';
+  this.style.display = 'none';
+  input.focus();
+});
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    activeFilter = this.getAttribute('data-filter');
+    document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+    this.classList.add('active');
+    renderResults(allResults);
+  });
+});
+
+// Load more
+document.getElementById('loadMoreBtn').addEventListener('click', function() {
+  currentPage++;
+  doSearch(query, currentPage, true);
+});
+
+// Popup close
+document.getElementById('popupCloseBtn').addEventListener('click', closePopup);
+document.getElementById('modernOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closePopup();
+});
+
+// ---- SEARCH ----
+async function doSearch(q, page, append) {
+  if (!append) renderSkeletons();
+  document.getElementById('resultsCount').textContent = 'Searching for "' + q + '"...';
+  document.title = 'EmuEasy — Search: ' + q;
+
+  try {
+    var res = await fetch(rawgUrl('/games?search=' + encodeURIComponent(q) + '&page_size=24&page=' + page + '&search_precise=false&ordering=-rating'));
+    var data = await res.json();
+    totalCount = data.count || 0;
+    var newResults = data.results || [];
+
+    if (append) {
+      allResults = allResults.concat(newResults);
+    } else {
+      allResults = newResults;
+    }
+
+    renderResults(allResults);
+
+    // Show load more if more results exist
+    var loadMoreWrap = document.getElementById('loadMoreWrap');
+    if (allResults.length < totalCount && newResults.length > 0) {
+      loadMoreWrap.style.display = 'block';
+      document.getElementById('loadMoreBtn').textContent = 'Load more results (' + (totalCount - allResults.length) + ' more)';
+    } else {
+      loadMoreWrap.style.display = 'none';
+    }
+
+  } catch(e) {
+    document.getElementById('resultsCount').textContent = 'Search unavailable — add your RAWG API key in js/config.js';
+    document.getElementById('resultsGrid').innerHTML = '<div style="grid-column:1/-1;padding:2rem;text-align:center;color:var(--text3);font-size:13px;">No results to show. Add your RAWG API key to js/config.js to enable live search.</div>';
+  }
+}
+
+function renderSkeletons() {
+  var html = '';
+  for (var i = 0; i < 12; i++) {
+    html += '<div class="skel-card"><div class="skel-thumb skel"></div><div class="skel-body"><div class="skel" style="height:11px;width:85%;margin-bottom:7px;border-radius:3px;"></div><div class="skel" style="height:9px;width:55%;border-radius:3px;"></div></div></div>';
+  }
+  document.getElementById('resultsGrid').innerHTML = html;
+}
+
+function renderResults(games) {
+  // Apply filter
+  var filtered = games.filter(function(g) {
+    var modern = isModernGame(g);
+    if (activeFilter === 'retro') return !modern;
+    if (activeFilter === 'modern') return modern;
+    return true;
+  });
+
+  // Update count
+  var retro = games.filter(function(g) { return !isModernGame(g); }).length;
+  var modern = games.filter(function(g) { return isModernGame(g); }).length;
+  document.getElementById('resultsCount').innerHTML =
+    '<strong>' + totalCount.toLocaleString() + '</strong> results for "' + query + '" &nbsp;·&nbsp; ' +
+    retro + ' emulatable &nbsp;·&nbsp; ' +
+    '<span style="color:var(--red)">' + modern + ' modern</span>';
+
+  if (!filtered.length) {
+    document.getElementById('resultsGrid').innerHTML =
+      '<div class="no-results" style="grid-column:1/-1;">' +
+      '<h3>No ' + (activeFilter !== 'all' ? activeFilter + ' ' : '') + 'results for "' + query + '"</h3>' +
+      '<p>Try a different search term or change the filter above.</p>' +
+      '</div>';
+    return;
+  }
+
+  var html = '';
+  filtered.forEach(function(g) {
+    var modern = isModernGame(g);
+    var info = getEmuInfo(g.platforms);
+    var label = getPlatLabel(g.platforms);
+    var yr = g.released ? g.released.slice(0,4) : '';
+
+    var imgHtml = g.background_image
+      ? '<img class="result-thumb" src="' + g.background_image + '" alt="' + g.name.replace(/"/g,'&quot;') + '" loading="lazy" onerror="this.outerHTML=\'<div class=result-thumb-placeholder></div>\'">'
+      : '<div class="result-thumb-placeholder"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="3" y="10" width="30" height="20" rx="4" fill="#2a2a2a"/><path d="M10 20h6M13 17v6" stroke="#444" stroke-width="1.5" stroke-linecap="round"/><circle cx="24" cy="20" r="2" fill="#444"/><circle cx="28" cy="20" r="2" fill="#444"/></svg></div>';
+
+    var xBadge = modern ? '<div class="modern-x"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2L2 8" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg></div>' : '';
+    var emuBadge = modern
+      ? '<span class="result-emu modern-badge">❌ Modern</span>'
+      : '<span class="result-emu">' + info.emu + '</span>';
+    var overlayStyle = modern ? 'background:var(--red);' : '';
+    var overlayLabel = modern ? '❌ Buy officially' : 'Start setup';
+
+    html += '<div class="result-card' + (modern ? ' modern' : '') + '" data-id="' + g.id + '" data-modern="' + (modern ? '1' : '0') + '">'
+      + imgHtml + xBadge
+      + '<div class="result-body">'
+      + '<div class="result-title">' + g.name + '</div>'
+      + '<div class="result-meta">' + (modern ? 'Modern' : label) + (yr ? ' · ' + yr : '') + '</div>'
+      + emuBadge
+      + '</div>'
+      + '<div class="result-overlay"><button class="result-overlay-btn" style="' + overlayStyle + '">' + overlayLabel + '</button></div>'
+      + '</div>';
+  });
+
+  document.getElementById('resultsGrid').innerHTML = html;
+
+  // Wire click events
+  document.querySelectorAll('.result-card').forEach(function(card) {
+    card.addEventListener('click', function() {
+      var id = parseInt(this.getAttribute('data-id'));
+      var modern = this.getAttribute('data-modern') === '1';
+      if (modern) {
+        var g = allResults.find(function(x) { return x.id === id; });
+        if (g) showModernPopup(g);
+      } else {
+        var game = allResults.find(function(x) { return x.id === id; });
+        if (game) {
+          try { sessionStorage.setItem('emueasy_game', JSON.stringify(game)); } catch(e) {}
+        }
+        window.location.href = 'game.html?id=' + id;
+      }
+    });
+  });
+}
+
+// ---- MODERN POPUP ----
+async function showModernPopup(g) {
+  currentPopupGame = g;
+  var plats = (g.platforms || []).map(function(p) { return p.id || p; });
+  var isPC = plats.includes(4) || plats.length === 0;
+
+  document.getElementById('popupTitle').textContent = g.name + " — can't be emulated";
+  document.getElementById('popupDesc').textContent = g.name + ' is too recent to emulate legally. We can\'t guide you to ROMs for modern titles — but here\'s where to get it.';
+
+  var img = document.getElementById('popupImg');
+  if (g.background_image) { img.src = g.background_image; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+
+  document.getElementById('storeSection').style.display = 'block';
+  document.getElementById('storeLinks').innerHTML = buildStoreLinks(g);
+
+  // Always show CheapShark deal tracker for ALL modern games
+  var dealSection = document.getElementById('dealSection');
+  dealSection.style.display = 'block';
+  document.getElementById('dealRows').innerHTML = '<div class="deal-loading"><div class="deal-spinner"></div>Checking prices across 30+ stores...</div>';
+  document.getElementById('dealRating').innerHTML = '';
+  document.getElementById('dealHistory').innerHTML = '';
+
+  document.getElementById('modernOverlay').classList.add('open');
+
+  // Fetch deals from CheapShark for any modern game
+  var deals = await fetchCheapSharkDeals(g.name);
+  renderDeals(deals);
+}
+
+function renderDeals(data) {
+  if (!data || !data.deals || !data.deals.length) {
+    document.getElementById('dealRows').innerHTML =
+      '<div style="font-size:12px;color:var(--text3);padding:.5rem 0;line-height:1.7;">'
+      + '<strong style="color:var(--text2);">To activate live prices:</strong><br>'
+      + 'Register your domain at <a href="https://www.cheapshark.com/api" target="_blank" style="color:var(--accent)">cheapshark.com/api</a> '
+      + 'to enable the live deal tracker. Until then, use the official store links above.'
+      + '</div>';
+    return;
+  }
+  var low = data.cheapestPrice;
+  var current = data.deals[0].price;
+  var rating = getDealRating(current, low);
+  document.getElementById('dealRating').innerHTML = '<div class="deal-rating" style="background:' + rating.color + '22;color:' + rating.color + ';border:.5px solid ' + rating.color + '44;">' + rating.label + '</div>';
+  if (low && low > 0) {
+    var dateStr = data.cheapestDate ? ' · ' + new Date(data.cheapestDate * 1000).toLocaleDateString('en-US', {month:'short',year:'numeric'}) : '';
+    document.getElementById('dealHistory').innerHTML = '<div class="deal-history">Historical low: <strong>$' + low.toFixed(2) + '</strong>' + dateStr + '</div>';
+  }
+  var html = '';
+  data.deals.forEach(function(d) {
+    var pct = d.savings > 0 ? Math.round(d.savings) : 0;
+    var priceStr = d.price === 0 ? 'FREE' : '$' + d.price.toFixed(2);
+    html += '<a class="deal-row" href="' + d.dealUrl + '" target="_blank" rel="noopener">'
+      + '<div class="deal-left"><div class="deal-store-icon" style="background:' + d.storeColor + ';">' + d.storeLogo + '</div><span class="deal-store-name">' + d.storeName + '</span></div>'
+      + '<div class="deal-right">'
+      + (d.retailPrice > d.price ? '<span class="deal-original">$' + d.retailPrice.toFixed(2) + '</span>' : '')
+      + '<span class="deal-price">' + priceStr + '</span>'
+      + (pct > 0 ? '<span class="deal-pct">-' + pct + '%</span>' : '')
+      + '</div></a>';
+  });
+  document.getElementById('dealRows').innerHTML = html;
+}
+
+function closePopup() { document.getElementById('modernOverlay').classList.remove('open'); }
+
+// ---- START ----
+if (query) {
+  document.getElementById('searchClear').style.display = 'flex';
+  doSearch(query, 1, false);
+} else {
+  document.getElementById('resultsCount').textContent = 'Enter a game name to search';
+  document.getElementById('resultsGrid').innerHTML = '';
+}
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>

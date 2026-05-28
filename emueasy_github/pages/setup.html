@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EmuEasy — Setup</title>
+  <!-- ADSENSE: uncomment after approval
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    body{padding-bottom:2rem;}
+    .game-hero{position:relative;height:200px;overflow:hidden;}
+    .hero-bg{width:100%;height:100%;object-fit:cover;filter:brightness(.28) blur(3px);transform:scale(1.08);display:block;}
+    .hero-bg-fallback{width:100%;height:100%;background:linear-gradient(135deg,#1a0f2e,#0a0a14);}
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--bg0) 0%,rgba(8,8,8,.5) 60%,transparent 100%);}
+    .hero-content{position:absolute;bottom:1.1rem;left:1.5rem;right:1.5rem;display:flex;align-items:flex-end;gap:1rem;}
+    .hero-cover{width:64px;height:86px;border-radius:6px;object-fit:cover;background:var(--bg3);border:.5px solid var(--border2);flex-shrink:0;box-shadow:0 6px 20px rgba(0,0,0,.6);}
+    .hero-cover-fallback{width:64px;height:86px;border-radius:6px;background:var(--bg3);border:.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+    .hero-title{font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;line-height:1.1;letter-spacing:.02em;}
+    .hero-meta{font-size:12px;color:var(--text3);margin-top:3px;}
+    /* Progress dots */
+    .dot-nav{display:flex;align-items:center;justify-content:center;gap:6px;padding:.75rem 0;}
+    .dot{width:6px;height:6px;border-radius:3px;background:var(--border2);transition:all .3s;}
+    .dot.active{width:22px;background:var(--accent);}
+    .dot.done{background:var(--accent);opacity:.45;}
+    /* Panel system */
+    .panel-track{overflow:hidden;}
+    .panels-wrap{display:flex;transition:transform .45s cubic-bezier(.25,.46,.45,.94);}
+    .panel{min-width:100%;padding:1.25rem 1.5rem;}
+    .panel-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);font-weight:500;margin-bottom:.4rem;}
+    .panel-title{font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:.3rem;letter-spacing:.02em;}
+    .panel-sub{font-size:13px;color:var(--text3);line-height:1.65;margin-bottom:1.25rem;}
+    /* OS selector */
+    .os-row{display:flex;gap:8px;margin-bottom:1.1rem;}
+    .os-card{flex:1;background:var(--bg2);border:.5px solid var(--border2);border-radius:8px;padding:.65rem .5rem;cursor:pointer;transition:all .15s;text-align:center;}
+    .os-card:hover{background:var(--bg3);}
+    .os-card.active{border-color:var(--accent);background:var(--accent-subtle);}
+    .os-icon{font-size:20px;margin-bottom:4px;}
+    .os-name{font-size:12px;font-weight:500;color:var(--text1);}
+    /* Action steps */
+    .action-step{background:var(--bg2);border:.5px solid var(--border2);border-radius:9px;padding:.9rem 1rem;margin-bottom:.55rem;display:flex;align-items:flex-start;gap:12px;transition:border-color .15s;}
+    .action-step.clickable{cursor:pointer;}
+    .action-step.clickable:hover{border-color:var(--accent);}
+    .action-step.done{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.04);}
+    .step-num{width:28px;height:28px;border-radius:7px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text3);flex-shrink:0;margin-top:1px;}
+    .action-step.done .step-num{background:rgba(34,197,94,.15);color:var(--green);}
+    .step-body{flex:1;min-width:0;}
+    .step-title{font-size:13px;font-weight:500;color:var(--text1);margin-bottom:2px;}
+    .step-desc{font-size:12px;color:var(--text3);line-height:1.5;margin-top:3px;}
+    .step-arrow{color:var(--text3);flex-shrink:0;transition:transform .15s,color .15s;margin-top:4px;}
+    .action-step.clickable:hover .step-arrow{transform:translateX(2px);color:var(--accent);}
+    /* Settings */
+    .setting-row{display:flex;align-items:center;justify-content:space-between;padding:.45rem .65rem;background:var(--bg3);border-radius:5px;margin-bottom:4px;}
+    .setting-key{font-size:12px;color:var(--text3);}
+    .setting-val{font-size:12px;color:var(--text1);font-weight:500;}
+    /* Controller map */
+    .ctrl-type-row{display:flex;gap:8px;margin-bottom:.85rem;}
+    .ctrl-type-btn{flex:1;background:var(--bg2);border:.5px solid var(--border2);border-radius:7px;padding:.5rem;text-align:center;cursor:pointer;font-size:12px;font-weight:500;color:var(--text3);font-family:inherit;transition:all .15s;}
+    .ctrl-type-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-subtle);}
+    .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+    .ctrl-row{display:flex;align-items:center;justify-content:space-between;padding:.4rem .6rem;background:var(--bg3);border-radius:5px;}
+    .ctrl-btn-lbl{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-subtle);padding:2px 8px;border-radius:4px;font-family:'Rajdhani',sans-serif;}
+    .ctrl-action-lbl{font-size:11px;color:var(--text3);}
+    /* ROM sites */
+    .rom-site{background:var(--bg2);border:.5px solid var(--border2);border-radius:8px;padding:.7rem 1rem;margin-bottom:.5rem;display:flex;align-items:flex-start;gap:10px;}
+    .rom-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px;}
+    .rom-name{font-size:13px;font-weight:500;color:var(--text1);}
+    .rom-desc{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.5;}
+    /* RetroArch cores table */
+    .cores-box{background:var(--bg2);border:.5px solid var(--accent-border);border-radius:var(--radius-lg);padding:1rem;margin-bottom:.85rem;}
+    .cores-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:.5rem;}
+    .cores-desc{font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:.85rem;}
+    .core-row{display:flex;align-items:center;gap:10px;padding:.4rem .5rem;border-radius:6px;margin-bottom:3px;background:var(--bg3);}
+    .core-console{font-size:11px;font-weight:600;color:var(--text2);min-width:110px;flex-shrink:0;}
+    .core-name{font-size:11px;font-weight:600;color:var(--accent);}
+    .core-note{font-size:10px;color:var(--text3);margin-left:auto;}
+    .cores-how{font-size:12px;color:var(--text3);line-height:1.6;margin-top:.75rem;padding:.65rem .75rem;background:var(--bg3);border-radius:6px;}
+    /* Alt emulator */
+    .alt-emu-box{background:var(--bg2);border:.5px solid var(--border2);border-radius:var(--radius-md);padding:.75rem 1rem;margin-top:.75rem;display:flex;align-items:center;gap:10px;}
+    .alt-emu-label{font-size:11px;color:var(--text3);flex:1;}
+    .alt-emu-link{font-size:11px;color:var(--accent);font-weight:500;text-decoration:none;white-space:nowrap;}
+    /* Nav buttons */
+    .btn-row{display:flex;gap:8px;margin-top:1rem;}
+    .btn-row .btn{margin:0;}
+    /* Done screen */
+    .done-icon{width:56px;height:56px;background:rgba(34,197,94,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+    .done-title{font-family:'Rajdhani',sans-serif;font-size:1.7rem;font-weight:700;text-align:center;margin-bottom:.35rem;}
+    .done-sub{font-size:13px;color:var(--text3);text-align:center;line-height:1.6;margin-bottom:1.5rem;}
+    /* Progress bar */
+    .progress-bar{height:2px;background:var(--border);overflow:hidden;}
+    .progress-fill{height:100%;background:var(--accent);transition:width .4s ease;}
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="back-btn" id="backBtn">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="#636363" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back
+  </button>
+  <a class="logo" href="../index.html">
+    <svg class="logo-svg" viewBox="0 0 30 30" fill="none"><rect width="30" height="30" rx="8" fill="#8B5CF6"/><path d="M6 15c0-4.4 3.6-8 8-8h2c4.4 0 8 3.6 8 8s-3.6 8-8 8h-2c-4.4 0-8-3.6-8-8z" fill="#6d46d4"/><rect x="13" y="11" width="1.5" height="5" rx=".75" fill="white"/><rect x="11" y="13" width="5" height="1.5" rx=".75" fill="white"/><circle cx="20" cy="13" r="1.2" fill="white" opacity=".9"/><circle cx="22.5" cy="15.5" r="1.2" fill="white" opacity=".9"/><circle cx="17.5" cy="15.5" r="1.2" fill="white" opacity=".9"/><circle cx="20" cy="18" r="1.2" fill="white" opacity=".9"/></svg>
+    <span class="logo-text">Emu<span>Easy</span></span>
+  </a>
+  <div style="width:60px"></div>
+</nav>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+<div class="game-hero">
+  <div id="heroBg" class="hero-bg-fallback"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-cover-fallback" id="heroCover">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="13" rx="3" fill="#2a2a2a"/></svg>
+    </div>
+    <div>
+      <div class="badge-accent" id="heroBadge" style="margin-bottom:.35rem;">Loading...</div>
+      <div class="hero-title" id="heroTitle">Loading...</div>
+      <div class="hero-meta" id="heroMeta"></div>
+    </div>
+  </div>
+</div>
+
+<div class="dot-nav" id="dotNav"></div>
+
+<div class="panel-track">
+  <div class="panels-wrap" id="panelsWrap">
+
+    <!-- PANEL 0: Overview -->
+    <div class="panel">
+      <div class="panel-label">Overview</div>
+      <div class="panel-title" id="p0title">Loading...</div>
+      <div class="panel-sub" id="p0desc">Fetching game info...</div>
+      <div class="action-step">
+        <div class="step-num" id="p0emuCode">?</div>
+        <div class="step-body">
+          <div class="step-title" id="p0emuName">Best emulator</div>
+          <div class="step-desc" id="p0emuDesc">Loading...</div>
+        </div>
+      </div>
+      <div id="p0altEmu"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-full" id="startBtn">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Start setup
+        </button>
+      </div>
+      <button class="btn btn-secondary btn-full" style="margin-top:.6rem;" id="homeBtn">Back to homepage</button>
+    </div>
+
+    <!-- PANEL 1: OS -->
+    <div class="panel">
+      <div class="panel-label">Step 1 — Your system</div>
+      <div class="panel-title">What are you playing on?</div>
+      <div class="panel-sub">We'll give you the exact download and install steps for your system.</div>
+      <div class="os-row">
+        <div class="os-card active" id="os-win"><div class="os-icon">🪟</div><div class="os-name">Windows</div></div>
+        <div class="os-card" id="os-mac"><div class="os-icon">🍎</div><div class="os-name">macOS</div></div>
+        <div class="os-card" id="os-linux"><div class="os-icon">🐧</div><div class="os-name">Linux</div></div>
+      </div>
+      <div class="info-box accent" id="osInfoBox"><strong>Windows selected.</strong> You'll get .exe installer links and Windows-specific steps.</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" style="flex:.4" id="p1back">← Back</button>
+        <button class="btn btn-primary" style="flex:1" id="p1next">Continue →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 2: Download -->
+    <div class="panel">
+      <div class="panel-label">Step 2 — Download</div>
+      <div class="panel-title" id="p2title">Download the emulator</div>
+      <div class="panel-sub" id="p2sub">Free, open source, and trusted by millions. This is the best emulator for this console.</div>
+      <div class="action-step clickable" id="dlCard">
+        <div class="step-num" id="dlNum">↓</div>
+        <div class="step-body">
+          <div class="step-title" id="dlTitle">Download</div>
+          <div class="step-desc" id="dlDesc">Click to open the official download page</div>
+        </div>
+        <svg class="step-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="info-box" id="dlInfo" style="margin-top:.75rem;"></div>
+      <div id="altEmuBox2"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" style="flex:.4" id="p2back">← Back</button>
+        <button class="btn btn-primary" style="flex:1;opacity:.4;" id="dlNext" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 3: Install -->
+    <div class="panel">
+      <div class="panel-label">Step 3 — Install</div>
+      <div class="panel-title" id="p3title">Install &amp; configure</div>
+      <div class="panel-sub" id="p3sub">Follow these steps, then apply the recommended settings.</div>
+      <div id="installSteps"></div>
+      <div style="margin-top:.85rem;">
+        <div class="sec-title">Recommended settings for this console</div>
+        <div id="settingsRows"></div>
+      </div>
+      <div id="coresGuide"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" style="flex:.4" id="p3back">← Back</button>
+        <button class="btn btn-primary" style="flex:1" id="p3next">Done, continue →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 4: ROM -->
+    <div class="panel">
+      <div class="panel-label">Step 4 — ROM file</div>
+      <div class="panel-title">Get your game file</div>
+      <div class="panel-sub">A ROM is the digital copy of your game. We only support games you legally own.</div>
+      <div class="info-box warn" style="margin-bottom:1rem;">
+        <strong>Note:</strong> We only support ROMs for games you legally own. Legal sources include Archive.org for public domain titles and homebrew communities. We do not provide guidance on obtaining other ROM files.
+      </div>
+      <div class="sec-title">Legal sources</div>
+      <div class="rom-site">
+        <div class="rom-dot"></div>
+        <div>
+          <div class="rom-name">Archive.org</div>
+          <div class="rom-desc">Hosts thousands of public domain and historical preservation ROMs legally. Fully safe to use.</div>
+        </div>
+      </div>
+      <div class="rom-site">
+        <div class="rom-dot" style="background:var(--text3)"></div>
+        <div>
+          <div class="rom-name">Homebrew communities</div>
+          <div class="rom-desc">Free games made by independent developers for retro hardware. No copyright issues at all.</div>
+        </div>
+      </div>
+      <div class="rom-site">
+        <div class="rom-dot" style="background:var(--text3)"></div>
+        <div>
+          <div class="rom-name">Your own cartridges</div>
+          <div class="rom-desc">Some users rip ROMs from cartridges they own using hardware dumpers. The legality of this varies and is not fully settled under US law — consult your own legal counsel.</div>
+        </div>
+      </div>
+      <div class="info-box" style="margin-top:.85rem;">Come back once you have your <strong id="romExt">.rom</strong> file and hit continue.</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" style="flex:.4" id="p4back">← Back</button>
+        <button class="btn btn-primary" style="flex:1" id="p4next">I have my ROM →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 5: Load ROM -->
+    <div class="panel">
+      <div class="panel-label">Step 5 — Load game</div>
+      <div class="panel-title" id="p5title">Open your game in the emulator</div>
+      <div class="panel-sub" id="p5sub">Here's exactly how to load your ROM file.</div>
+      <div id="loadSteps"></div>
+      <div class="info-box accent" style="margin-top:.85rem;">
+        <strong>Save states:</strong> Most emulators let you save your exact position anytime — not just at in-game save points. Look for File → Save State or a quicksave key (usually F5/F7).
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" style="flex:.4" id="p5back">← Back</button>
+        <button class="btn btn-primary" style="flex:1" id="p5next">Game loaded →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 6: Controller -->
+    <div class="panel">
+      <div class="panel-label">Step 6 — Controller</div>
+      <div class="panel-title">Set up your controller</div>
+      <div class="panel-sub" id="p6sub">Plug in your controller. Most modern controllers are auto-detected. Follow the steps below for your emulator.</div>
+      <div class="ctrl-type-row">
+        <button class="ctrl-type-btn active" id="ctrl-xbox">🎮 Xbox</button>
+        <button class="ctrl-type-btn" id="ctrl-ps">🕹 PlayStation</button>
+        <button class="ctrl-type-btn" id="ctrl-kb">⌨️ Keyboard</button>
+      </div>
+      <div id="ctrlSteps"></div>
+      <div id="ctrlMap" style="background:var(--bg2);border:.5px solid var(--border2);border-radius:var(--radius-md);padding:.9rem;margin-top:.75rem;"></div>
+
+      <!-- Affiliate — modern gaming controllers -->
+      <div class="info-box" style="margin-bottom:.85rem;margin-top:.85rem;">
+        Don't have a controller?
+        <a id="ctrlAffLink" href="https://www.amazon.com/s?tag=emueasy-20&k=gaming+controller" target="_blank" rel="noopener" style="color:var(--accent);font-weight:500;display:block;margin-top:3px;">Browse modern gaming controllers on Amazon ↗</a>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" style="flex:.4" id="p6back">← Back</button>
+        <button class="btn btn-green" style="flex:1" id="p6next">All set — play! →</button>
+      </div>
+    </div>
+
+    <!-- PANEL 7: Done -->
+    <div class="panel" style="text-align:center;padding-top:2rem;">
+      <div class="done-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M6 14l5.5 5.5L22 8" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="done-title" id="doneTitle">You're all set!</div>
+      <div class="done-sub" id="doneSub">Enjoy your game. Use save states freely — that's the beauty of emulation.</div>
+      <button class="btn btn-green btn-full" id="doneHomeBtn">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2l5 5-5 5M2 7h10" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to EmuEasy
+      </button>
+      <div style="margin-top:1.5rem;text-align:left;">
+        <div class="sec-title">Games you'll enjoy</div>
+        <div id="similarRow" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:.5rem;"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+var params = new URLSearchParams(window.location.search);
+var GAME_ID = params.get('id');
+var TOTAL_PANELS = 8;
+var currentPanel = 0;
+var selectedOS = 'win';
+var selectedCtrl = 'xbox';
+var gameData = null;
+var emuInfo = null;
+
+// ---- INSTALL STEPS PER OS ----
+var INSTALL_STEPS = {
+  win: [
+    'Download the installer or .zip file from the official page',
+    'If it\'s a .zip: extract it to a folder like C:\\Emulators\\',
+    'If it\'s an .exe installer: run it and follow the prompts',
+    'Launch the emulator from your desktop or the extracted folder',
+    'On first launch: accept any Windows security warnings and click "Run anyway"'
+  ],
+  mac: [
+    'Download the .dmg or .zip file from the official page',
+    'Open the .dmg and drag the app to your Applications folder',
+    'First time: right-click the app → click Open (bypasses macOS Gatekeeper)',
+    'If you see "unverified developer": go to System Settings → Privacy & Security → click Open Anyway',
+    'The emulator opens — you\'re ready'
+  ],
+  linux: [
+    'Download the AppImage or .tar.gz from the official page',
+    'For AppImage: right-click → Properties → Permissions → check "Allow executing as program"',
+    'Double-click the AppImage to run it directly — no installation needed',
+    'For .tar.gz: extract with tar -xzf filename.tar.gz then run the binary inside',
+    'Most distros: sudo apt install [emulator-name] also works for common emulators'
+  ]
+};
+
+// ---- CONTROLLER STEPS PER EMULATOR ----
+var CTRL_STEPS_BY_EMU = {
+  'Mesen':       { win:'Click Tools → Input Configuration → Select your controller from the dropdown → Click Auto-Map', mac:'Same as Windows', linux:'Same as Windows' },
+  'Snes9x':      { win:'Click Input → Set Up Controllers → Click each button name then press your controller button', mac:'Same as Windows', linux:'Same as Windows' },
+  'RMG':         { win:'Click Settings → Input → Configure → Press each button when prompted', mac:'Same as Windows', linux:'Same as Windows' },
+  'Dolphin':     { win:'Click Controllers in toolbar → Set Port 1 to Standard Controller → Click Configure → Click Auto-Configure for Xbox/PS', mac:'Same as Windows', linux:'Same as Windows' },
+  'mGBA':        { win:'Click Tools → Game Controller → Click each button label → Press matching controller button', mac:'Same as Windows', linux:'Same as Windows' },
+  'DuckStation': { win:'Click Settings → Controllers → Set to DualShock → Click Automatic Mapping → Press each button', mac:'Same as Windows', linux:'Same as Windows' },
+  'PCSX2':       { win:'Click Settings → Controllers → Pad 1 → Click Auto Bind to auto-detect your gamepad', mac:'Same as Windows', linux:'Same as Windows' },
+  'RPCS3':       { win:'Click Pads → Set Handler to XInput (Xbox) or DualShock 4 (PS) → Click Save', mac:'Same as Windows', linux:'Same as Windows' },
+  'melonDS':     { win:'Click Config → Input and Hotkeys → Click each DS button → Press your controller button → Click OK', mac:'Same as Windows', linux:'Same as Windows' },
+  'Citra':       { win:'Click Emulation → Configure → Controls → Click each button → Press controller button → Click OK', mac:'Same as Windows', linux:'Same as Windows' },
+  'RetroArch':   { win:'Go to Settings → Input → Port 1 Controls → RetroArch auto-detects most controllers. To remap: open Quick Menu while a game runs → Controls', mac:'Same as Windows', linux:'Same as Windows' },
+};
+
+// ---- CONTROLLER BUTTON MAPS ----
+var CTRL_MAPS = {
+  xbox: [['A','Confirm / Jump / Action'],['B','Cancel / Back / Attack'],['X','Special / Alternate Action'],['Y','Item / Menu'],['LB / RB','Shoulder Buttons (L/R)'],['LT / RT','Trigger Buttons'],['Left Stick','Move / Walk'],['Right Stick','Camera / Look'],['Start / Menu','Pause / Options'],['Back / View','Select / Map'],['D-Pad','Directional movement']],
+  ps:   [['✕ Cross','Confirm / Jump / Action'],['○ Circle','Cancel / Back / Attack'],['□ Square','Special / Alternate'],['△ Triangle','Item / Menu'],['L1 / R1','Shoulder Buttons'],['L2 / R2','Trigger Buttons'],['Left Stick','Move / Walk'],['Right Stick','Camera / Look'],['Options','Pause'],['Share / Create','Select / Screenshot'],['D-Pad','Directional movement']],
+  kb:   [['Z or Enter','Confirm / Jump'],['X or Backspace','Cancel / Back'],['A','Action'],['S','Special'],['Q / W','Shoulder Buttons'],['Arrow Keys','Move'],['Enter','Pause'],['Shift + F1','Save State'],['F1','Load State'],['Escape','Open menu']]
+};
+
+// ---- WIRE BUTTONS ----
+document.getElementById('backBtn').addEventListener('click', function() { window.location.href = 'game.html?id=' + GAME_ID; });
+document.getElementById('homeBtn').addEventListener('click', function() { window.location.href = '../index.html'; });
+document.getElementById('doneHomeBtn').addEventListener('click', function() { window.location.href = '../index.html'; });
+document.getElementById('startBtn').addEventListener('click', function() { goTo(1); });
+document.getElementById('p1back').addEventListener('click', function() { goTo(0); });
+document.getElementById('p1next').addEventListener('click', function() { goTo(2); });
+document.getElementById('p2back').addEventListener('click', function() { goTo(1); });
+document.getElementById('p3back').addEventListener('click', function() { goTo(2); });
+document.getElementById('p3next').addEventListener('click', function() { goTo(4); });
+document.getElementById('p4back').addEventListener('click', function() { goTo(3); });
+document.getElementById('p4next').addEventListener('click', function() { goTo(5); });
+document.getElementById('p5back').addEventListener('click', function() { goTo(4); });
+document.getElementById('p5next').addEventListener('click', function() { goTo(6); });
+document.getElementById('p6back').addEventListener('click', function() { goTo(5); });
+document.getElementById('p6next').addEventListener('click', function() { goTo(7); });
+
+// OS cards
+['win','mac','linux'].forEach(function(os) {
+  document.getElementById('os-' + os).addEventListener('click', function() { setOS(os); });
+});
+
+// Controller type buttons
+['xbox','ps','kb'].forEach(function(type) {
+  document.getElementById('ctrl-' + type).addEventListener('click', function() { setCtrl(type); });
+});
+
+// Download card
+document.getElementById('dlCard').addEventListener('click', handleDownload);
+
+// ---- INIT ----
+async function init() {
+  var cached = sessionStorage.getItem('emueasy_game');
+  if (cached) {
+    try {
+      var c = JSON.parse(cached);
+      if (String(c.id) === String(GAME_ID)) gameData = c;
+    } catch(e) {}
+    sessionStorage.removeItem('emueasy_game');
+  }
+  try {
+    var res = await fetch(rawgUrl('/games/' + GAME_ID));
+    var data = await res.json();
+    if (data.id && String(data.id) === String(GAME_ID)) gameData = data;
+    else if (!gameData) gameData = data;
+  } catch(e) {
+    if (!gameData) gameData = { id: GAME_ID, name: 'Game', released: null, background_image: null, platforms: [], description_raw: '' };
+  }
+  emuInfo = getEmuInfo(gameData.platforms);
+  populate();
+  loadSimilar();
+  buildDots();
+}
+
+function populate() {
+  var g = gameData;
+  var label = getPlatLabel(g.platforms);
+  var yr = g.released ? g.released.slice(0,4) : '';
+  var desc = (g.description_raw || g.description || '').replace(/<[^>]+>/g, '').slice(0, 200);
+  if (desc.length === 200) desc += '...';
+
+  document.title = 'EmuEasy — Setup: ' + g.name;
+
+  if (g.background_image) {
+      var hbg = document.getElementById('heroBg');
+      if (hbg) {
+        var bi2 = document.createElement('img');
+        bi2.className = 'hero-bg'; bi2.src = g.background_image; bi2.alt = '';
+        hbg.parentNode.replaceChild(bi2, hbg);
+      }
+      var hcov = document.getElementById('heroCover');
+      if (hcov) {
+        var ci2 = document.createElement('img');
+        ci2.className = 'hero-cover'; ci2.src = g.background_image; ci2.alt = '';
+        hcov.parentNode.replaceChild(ci2, hcov);
+      }
+    }
+  document.getElementById('heroBadge').textContent = label + (yr ? ' · ' + yr : '');
+  document.getElementById('heroTitle').textContent = g.name;
+  document.getElementById('heroMeta').textContent = 'Best emulator: ' + emuInfo.emu;
+
+  // Panel 0
+  document.getElementById('p0title').textContent = g.name;
+  document.getElementById('p0desc').textContent = desc || 'Follow the steps below to get playing.';
+  document.getElementById('p0emuCode').textContent = emuInfo.emu.slice(0,2).toUpperCase();
+  document.getElementById('p0emuName').textContent = 'Best emulator: ' + emuInfo.emu;
+  document.getElementById('p0emuDesc').textContent = emuInfo.desc;
+
+  // Show alt emulator if available
+  if (emuInfo.altEmu && emuInfo.altUrl) {
+    document.getElementById('p0altEmu').innerHTML =
+      '<div class="alt-emu-box"><span class="alt-emu-label">Alternative: ' + emuInfo.altEmu + '</span><a class="alt-emu-link" href="' + emuInfo.altUrl + '" target="_blank" rel="noopener">Download ↗</a></div>';
+  }
+
+  // Panel 2
+  document.getElementById('p2title').textContent = 'Download ' + emuInfo.emu;
+  document.getElementById('p2sub').textContent = emuInfo.emu + ' is the best emulator for ' + label + ' games. Free and open source.';
+  document.getElementById('dlTitle').textContent = 'Download ' + emuInfo.emu + ' for Windows';
+  document.getElementById('dlDesc').textContent = 'Opens the official ' + emuInfo.emu + ' download page';
+  document.getElementById('dlInfo').innerHTML = '<strong>What you\'re getting:</strong> ' + emuInfo.emu + ' — the community\'s top pick for ' + label + ' emulation. No ads, no bundled software, completely free.';
+  if (emuInfo.altEmu && emuInfo.altUrl) {
+    document.getElementById('altEmuBox2').innerHTML =
+      '<div class="alt-emu-box" style="margin-top:.5rem;"><span class="alt-emu-label">Prefer an alternative? Try ' + emuInfo.altEmu + '</span><a class="alt-emu-link" href="' + emuInfo.altUrl + '" target="_blank" rel="noopener">Download ↗</a></div>';
+  }
+
+  // Panel 3
+  document.getElementById('p3title').textContent = 'Install ' + emuInfo.emu;
+  document.getElementById('p3sub').textContent = 'Follow these steps for your system, then apply the recommended settings below.';
+
+  // Panel 4
+  document.getElementById('romExt').textContent = emuInfo.ext;
+
+  // Panel 5
+  document.getElementById('p5title').textContent = 'Load your game in ' + emuInfo.emu;
+  document.getElementById('p5sub').textContent = 'Here\'s exactly how to open your ' + emuInfo.ext + ' file in ' + emuInfo.emu + '.';
+
+  // Panel 6
+  document.getElementById('p6sub').textContent = 'Plug in your controller and follow the steps for ' + emuInfo.emu + '. Most modern controllers are detected automatically.';
+  var ctrlLink = 'https://www.amazon.com/s?tag=' + CONFIG.AMAZON_TAG + '&k=gaming+controller';
+  document.getElementById('ctrlAffLink').href = ctrlLink;
+
+  // Panel 7
+  document.getElementById('doneTitle').textContent = 'You\'re in — enjoy ' + g.name + '!';
+  document.getElementById('doneSub').textContent = g.name + ' is ready to play. Use save states anytime to save progress instantly — no in-game save point needed.';
+
+  // Render dynamic sections
+  renderInstallSteps('win');
+  renderSettings();
+  renderCoresGuide();
+  renderLoadSteps();
+  renderCtrlSteps('xbox');
+  renderCtrlMap('xbox');
+}
+
+function renderInstallSteps(os) {
+  var steps = INSTALL_STEPS[os] || INSTALL_STEPS.win;
+  document.getElementById('installSteps').innerHTML = steps.map(function(s, i) {
+    return '<div class="action-step"><div class="step-num">' + (i+1) + '</div><div class="step-body"><div class="step-title">' + s + '</div></div></div>';
+  }).join('');
+}
+
+function renderSettings() {
+  var settings = emuInfo.settings || [];
+  document.getElementById('settingsRows').innerHTML = settings.map(function(pair) {
+    return '<div class="setting-row"><span class="setting-key">' + pair[0] + '</span><span class="setting-val">' + pair[1] + '</span></div>';
+  }).join('');
+}
+
+function renderCoresGuide() {
+  // Only show if this is a RetroArch setup
+  var cn = emuInfo.coreNote;
+  if (!cn) { document.getElementById('coresGuide').innerHTML = ''; return; }
+  var coreRowsHtml = cn.cores.map(function(c) {
+    return '<div class="core-row"><span class="core-console">' + c.console + '</span><span class="core-name">' + c.core + '</span><span class="core-note">' + c.note + '</span></div>';
+  }).join('');
+  document.getElementById('coresGuide').innerHTML =
+    '<div class="cores-box" style="margin-top:.85rem;">'
+    + '<div class="cores-title">🎮 What are cores in RetroArch?</div>'
+    + '<div class="cores-desc">' + cn.body + '</div>'
+    + coreRowsHtml
+    + '<div class="cores-how">' + cn.howTo + '</div>'
+    + '</div>';
+}
+
+function renderLoadSteps() {
+  var steps = emuInfo.loadSteps || ['Open the emulator', 'Click File → Open ROM', 'Select your game file', 'Game loads automatically'];
+  document.getElementById('loadSteps').innerHTML = steps.map(function(s, i) {
+    return '<div class="action-step"><div class="step-num">' + (i+1) + '</div><div class="step-body"><div class="step-title">' + s + '</div></div></div>';
+  }).join('');
+}
+
+function renderCtrlSteps(type) {
+  var stepsByEmu = CTRL_STEPS_BY_EMU[emuInfo.emu] || CTRL_STEPS_BY_EMU['RetroArch'];
+  var stepText = stepsByEmu[selectedOS] || stepsByEmu.win;
+  // Split by → into individual steps
+  var steps = stepText.split(' → ');
+  document.getElementById('ctrlSteps').innerHTML = steps.map(function(s, i) {
+    return '<div class="action-step"><div class="step-num">' + (i+1) + '</div><div class="step-body"><div class="step-title">' + s + '</div></div></div>';
+  }).join('');
+}
+
+function renderCtrlMap(type) {
+  var map = CTRL_MAPS[type] || CTRL_MAPS.xbox;
+  var rows = map.map(function(pair) {
+    return '<div class="ctrl-row"><span class="ctrl-btn-lbl">' + pair[0] + '</span><span class="ctrl-action-lbl">' + pair[1] + '</span></div>';
+  }).join('');
+  document.getElementById('ctrlMap').innerHTML = '<div class="sec-title" style="margin-bottom:.65rem;">Button mapping</div><div class="ctrl-grid">' + rows + '</div>';
+}
+
+async function loadSimilar() {
+  try {
+    var res = await fetch(rawgUrl('/games/' + GAME_ID + '/suggested?page_size=12'));
+    var data = await res.json();
+    renderSimilar(data.results || []);
+  } catch(e) { renderSimilar([]); }
+}
+
+function renderSimilar(games) {
+  if (!games || !games.length) {
+    document.getElementById('similarRow').innerHTML = '';
+    return;
+  }
+  document.getElementById('similarRow').innerHTML = games.slice(0, 8).map(function(g) {
+    var label = getPlatLabel(g.platforms);
+    var yr = g.released ? g.released.slice(0, 4) : '';
+    var imgSrc = g.background_image || '';
+    var imgHtml = imgSrc
+      ? '<img style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;display:block;border:.5px solid #1e1e1e;" src="' + imgSrc + '" alt="" loading="lazy">'
+      : '<div style="width:100%;aspect-ratio:3/4;background:#1c1c1c;border-radius:7px;border:.5px solid #1e1e1e;"></div>';
+    return '<div style="cursor:pointer;" class="sim-card-setup" data-simid="' + g.id + '">'
+      + imgHtml
+      + '<div style="padding:5px 2px 0;">'
+      + '<div style="font-size:11px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + g.name + '</div>'
+      + '<div style="font-size:10px;color:#636363;">' + label + (yr ? ' · ' + yr : '') + '</div>'
+      + '</div></div>';
+  }).join('');
+  document.querySelectorAll('.sim-card-setup').forEach(function(card) {
+    card.addEventListener('click', function() {
+      window.location.href = 'game.html?id=' + this.getAttribute('data-simid');
+    });
+  });
+}
+
+function buildDots() {
+  document.getElementById('dotNav').innerHTML = Array(TOTAL_PANELS).fill(0).map(function(_, i) {
+    return '<div class="dot' + (i === 0 ? ' active' : '') + '" id="dot' + i + '"></div>';
+  }).join('');
+}
+
+function updateUI() {
+  var pct = Math.round((currentPanel / (TOTAL_PANELS - 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  for (var i = 0; i < TOTAL_PANELS; i++) {
+    var d = document.getElementById('dot' + i);
+    if (d) d.className = 'dot' + (i === currentPanel ? ' active' : i < currentPanel ? ' done' : '');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goTo(panel) {
+  if (panel < 0 || panel >= TOTAL_PANELS) return;
+  currentPanel = panel;
+  document.getElementById('panelsWrap').style.transform = 'translateX(-' + (panel * 100) + '%)';
+  updateUI();
+}
+
+function setOS(os) {
+  selectedOS = os;
+  ['win','mac','linux'].forEach(function(o) {
+    document.getElementById('os-' + o).classList.toggle('active', o === os);
+  });
+  var labels = {
+    win: '<strong>Windows selected.</strong> You\'ll get .exe or .zip downloads.',
+    mac: '<strong>macOS selected.</strong> You\'ll get .dmg or .app downloads.',
+    linux: '<strong>Linux selected.</strong> You\'ll get AppImage or binary downloads.'
+  };
+  document.getElementById('osInfoBox').innerHTML = labels[os];
+  if (emuInfo) {
+    document.getElementById('dlTitle').textContent = 'Download ' + emuInfo.emu + ' for ' + (os === 'win' ? 'Windows' : os === 'mac' ? 'macOS' : 'Linux');
+  }
+  renderInstallSteps(os);
+  renderCtrlSteps(selectedCtrl);
+}
+
+function setCtrl(type) {
+  selectedCtrl = type;
+  ['xbox','ps','kb'].forEach(function(t) {
+    document.getElementById('ctrl-' + t).classList.toggle('active', t === type);
+  });
+  renderCtrlSteps(type);
+  renderCtrlMap(type);
+}
+
+var downloaded = false;
+function handleDownload() {
+  if (emuInfo) {
+    var url = emuInfo[selectedOS] || emuInfo.win;
+    window.open(url, '_blank');
+  }
+  downloaded = true;
+  var card = document.getElementById('dlCard');
+  card.classList.add('done');
+  card.querySelector('.step-num').textContent = '✓';
+  var btn = document.getElementById('dlNext');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+// p2back wired after dlNext exists
+document.getElementById('dlNext').addEventListener('click', function() { goTo(3); });
+
+init();
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>

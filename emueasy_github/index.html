@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EmuEasy — Play any retro game, zero confusion</title>
+  <meta name="description" content="Search any retro game and get a step-by-step setup guide. Find the best emulator, configure it, and play in minutes."/>
+  <!-- ADSENSE: paste verification meta tag here after applying -->
+  <!-- <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX"> -->
+  <!-- ADSENSE SCRIPT: uncomment after approval
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+  <link rel="stylesheet" href="css/global.css"/>
+  <style>
+    /* ---- HERO ---- */
+    .hero{padding:3.5rem 1.5rem 2.5rem;text-align:center;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(139,92,246,0.13) 0%,transparent 70%);pointer-events:none;}
+    .hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-subtle);border:.5px solid var(--accent-border);border-radius:20px;padding:4px 13px;margin-bottom:1.25rem;}
+    .hero h1{font-family:'Rajdhani',sans-serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;line-height:1.1;margin-bottom:.65rem;letter-spacing:.02em;}
+    .hero h1 span{color:var(--accent);}
+    .hero p{font-size:14px;color:var(--text3);margin-bottom:2rem;}
+
+    /* ---- SEARCH ---- */
+    .search-box{max-width:560px;margin:0 auto;position:relative;}
+    .search-input{width:100%;background:var(--bg2);border:.5px solid var(--border2);border-radius:10px;padding:.75rem 3rem .75rem 2.75rem;font-size:14px;color:var(--text1);font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s;}
+    .search-input::placeholder{color:var(--text3);}
+    .search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+    .search-icon-l{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none;}
+    .search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--bg4);border:none;border-radius:5px;width:22px;height:22px;display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);}
+    .search-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg2);border:.5px solid var(--border2);border-radius:10px;max-height:400px;overflow-y:auto;display:none;z-index:300;box-shadow:0 24px 48px rgba(0,0,0,.7);}
+    .drop-item{display:flex;align-items:center;gap:10px;padding:.6rem .85rem;cursor:pointer;transition:background .12s;border-bottom:.5px solid var(--border);}
+    .drop-item:last-child{border-bottom:none;}
+    .drop-item:hover{background:var(--bg3);}
+    .drop-thumb{width:34px;height:46px;border-radius:4px;object-fit:cover;background:var(--bg4);flex-shrink:0;display:block;}
+    .drop-info{flex:1;min-width:0;}
+    .drop-name{font-size:13px;color:var(--text1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .drop-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+    .drop-badge{font-size:10px;padding:2px 7px;border-radius:4px;flex-shrink:0;}
+
+    /* ---- ALPHA ---- */
+    .alpha-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:1.25rem;}
+    .alpha-btn{width:30px;height:30px;border-radius:5px;background:var(--bg2);border:.5px solid var(--border2);font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:all .15s;}
+    .alpha-btn:hover,.alpha-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+    /* ---- SECTION ---- */
+    .section{padding:0 1.5rem 2.5rem;}
+    .section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+    .section-title{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:600;letter-spacing:.04em;color:var(--text1);}
+    .section-title::before{content:'';display:inline-block;width:3px;height:14px;background:var(--accent);border-radius:2px;margin-right:8px;vertical-align:middle;}
+    .see-all{font-size:12px;color:var(--accent);cursor:pointer;}
+
+    /* ---- AD SLOT ---- */
+    .ad-slot{background:var(--bg2);border:.5px dashed var(--border2);border-radius:var(--radius-md);padding:1rem;text-align:center;color:var(--text3);font-size:12px;margin:0 1.5rem 1.5rem;}
+
+    /* ---- GAME CARDS ---- */
+    .card-emu{font-size:9px;font-weight:600;padding:1px 6px;border-radius:3px;background:var(--accent-subtle);color:var(--accent);letter-spacing:.03em;white-space:nowrap;}
+    .card-emu-modern{font-size:9px;font-weight:600;padding:1px 6px;border-radius:3px;background:var(--red-bg);color:var(--red);white-space:nowrap;}
+    .modern-x-badge{position:absolute;top:6px;right:6px;width:22px;height:22px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.5);}
+
+    /* ---- FULLSCREEN MODERN POPUP ---- */
+    .fs-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.93);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(10px);padding:1rem;overflow-y:auto;}
+    .fs-overlay.open{display:flex;}
+    .fs-popup{background:var(--bg1);border:.5px solid var(--border2);border-radius:16px;width:100%;max-width:480px;animation:fsPopUp .3s cubic-bezier(.175,.885,.32,1.275);}
+    @keyframes fsPopUp{from{transform:scale(.88) translateY(24px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+    .fs-popup-img{width:100%;height:150px;object-fit:cover;border-radius:16px 16px 0 0;display:block;}
+    .fs-popup-body{padding:1.4rem;}
+    .fs-popup-icon{width:46px;height:46px;background:var(--red-bg);border:.5px solid var(--red-border);border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem;}
+    .fs-popup-title{font-family:'Rajdhani',sans-serif;font-size:1.45rem;font-weight:700;margin-bottom:.35rem;color:var(--text1);}
+    .fs-popup-desc{font-size:13px;color:var(--text3);line-height:1.65;margin-bottom:1rem;}
+    .fs-section-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:600;margin-bottom:.6rem;display:flex;align-items:center;gap:6px;}
+    /* Deal rows */
+    .deal-loading{font-size:12px;color:var(--text3);padding:.4rem 0;display:flex;align-items:center;gap:8px;}
+    .deal-spinner{width:14px;height:14px;border:1.5px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .deal-rating{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px;margin-bottom:.6rem;}
+    .deal-history{font-size:11px;color:var(--text3);margin-bottom:.65rem;}
+    .deal-history strong{color:var(--green);}
+    .deal-row{display:flex;align-items:center;justify-content:space-between;padding:.55rem .75rem;border-radius:8px;border:.5px solid var(--border2);background:var(--bg2);margin-bottom:.4rem;text-decoration:none;transition:border-color .15s,background .15s;}
+    .deal-row:hover{border-color:var(--accent);background:var(--bg3);}
+    .deal-left{display:flex;align-items:center;gap:8px;}
+    .deal-store-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+    .deal-store-name{font-size:12px;font-weight:500;color:var(--text1);}
+    .deal-right{display:flex;align-items:center;gap:6px;}
+    .deal-price{font-size:13px;font-weight:700;color:var(--green);}
+    .deal-original{font-size:11px;color:var(--text3);text-decoration:line-through;}
+    .deal-pct{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(34,197,94,.12);color:var(--green);}
+    /* Store links */
+    .store-link{display:flex;align-items:center;justify-content:space-between;padding:.6rem .8rem;border-radius:8px;border:.5px solid var(--border2);background:var(--bg2);text-decoration:none;margin-bottom:.4rem;transition:border-color .15s,background .15s;}
+    .store-link:hover{border-color:var(--accent);background:var(--bg3);}
+    .store-link-left{display:flex;align-items:center;gap:9px;}
+    .store-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+    .store-name{font-size:12px;font-weight:500;color:var(--text1);}
+    .store-desc{font-size:11px;color:var(--text3);margin-top:1px;}
+    .store-arrow{color:var(--accent);font-size:13px;}
+    .fs-popup-close{width:100%;background:none;border:.5px solid var(--border2);border-radius:9px;padding:.6rem;font-size:13px;color:var(--text3);cursor:pointer;font-family:inherit;margin-top:.5rem;transition:color .15s;}
+    .fs-popup-close:hover{color:var(--text2);}
+
+    /* ---- FOOTER ---- */
+    footer{text-align:center;padding:1.5rem 1rem;font-size:12px;color:var(--text3);border-top:.5px solid var(--border);margin-top:1rem;}
+    footer a{color:var(--text3);text-decoration:none;transition:color .15s;}
+    footer a:hover{color:var(--accent);}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="logo" href="index.html">
+    <svg class="logo-svg" viewBox="0 0 30 30" fill="none">
+      <rect width="30" height="30" rx="8" fill="#8B5CF6"/>
+      <path d="M6 15c0-4.4 3.6-8 8-8h2c4.4 0 8 3.6 8 8s-3.6 8-8 8h-2c-4.4 0-8-3.6-8-8z" fill="#6d46d4"/>
+      <rect x="13" y="11" width="1.5" height="5" rx=".75" fill="white"/>
+      <rect x="11" y="13" width="5" height="1.5" rx=".75" fill="white"/>
+      <circle cx="20" cy="13" r="1.2" fill="white" opacity=".9"/>
+      <circle cx="22.5" cy="15.5" r="1.2" fill="white" opacity=".9"/>
+      <circle cx="17.5" cy="15.5" r="1.2" fill="white" opacity=".9"/>
+      <circle cx="20" cy="18" r="1.2" fill="white" opacity=".9"/>
+    </svg>
+    <span class="logo-text">Emu<span>Easy</span></span>
+  </a>
+  <div class="nav-links">
+    <span class="nav-link" id="navPopular">Popular</span>
+    <span class="nav-link" id="navAZ">A–Z</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" fill="#8B5CF6"/><path d="M3 5h4M5 3v4" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+    800,000+ games supported
+  </div>
+  <h1>Play any retro game.<br><span>Zero confusion.</span></h1>
+  <p>Search any game — we'll walk you through everything else.</p>
+  <div class="search-box">
+    <svg class="search-icon-l" width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <circle cx="6.5" cy="6.5" r="4.5" stroke="#636363" stroke-width="1.5"/>
+      <path d="M10 10l3.5 3.5" stroke="#636363" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search any game — e.g. Zelda, Sonic, Mario..." autocomplete="off"/>
+    <button class="search-clear" id="searchClear">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2L2 8" stroke="#636363" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <div class="search-drop" id="searchDrop"></div>
+    <div id="searchHint" style="display:none;position:absolute;right:0;bottom:-22px;font-size:11px;color:var(--text3);">Press Enter to see all results</div>
+  </div>
+</section>
+
+<!-- AD SLOT 1 -->
+<div class="ad-slot">
+  <!-- ADSENSE SLOT 1 — uncomment after approval -->
+  Advertisement
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs-inner">
+    <button class="tab-btn active" id="tab-popular">Popular</button>
+    <button class="tab-btn" id="tab-az">A–Z</button>
+    <div class="tab-divider"></div>
+    <button class="tab-btn" id="tab-snes">SNES</button>
+    <button class="tab-btn" id="tab-nes">NES</button>
+    <button class="tab-btn" id="tab-gba">GBA</button>
+    <button class="tab-btn" id="tab-n64">N64</button>
+    <button class="tab-btn" id="tab-ps1">PS1</button>
+    <button class="tab-btn" id="tab-ps2">PS2</button>
+    <button class="tab-btn" id="tab-nds">NDS</button>
+    <button class="tab-btn" id="tab-gamecube">GameCube</button>
+    <button class="tab-btn" id="tab-wii">Wii</button>
+  </div>
+</div>
+
+<!-- ALPHA ROW -->
+<div class="section" id="alphaSection" style="display:none;padding-bottom:.5rem;">
+  <div class="alpha-row" id="alphaRow"></div>
+</div>
+
+<!-- GAME GRID -->
+<div class="section">
+  <div class="section-hd">
+    <div class="section-title" id="sectionTitle">Popular retro games</div>
+    <span class="see-all">See all</span>
+  </div>
+  <div class="game-grid" id="gameGrid"></div>
+</div>
+
+<!-- AD SLOT 2 -->
+<div class="ad-slot">Advertisement</div>
+
+<!-- FULLSCREEN MODERN POPUP -->
+<div class="fs-overlay" id="modernOverlay">
+  <div class="fs-popup" id="modernPopupBox">
+    <img id="popupImg" class="fs-popup-img" src="" alt="" style="display:none;" onerror="this.style.display='none'"/>
+    <div class="fs-popup-body">
+      <div class="fs-popup-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="9" stroke="#ef4444" stroke-width="1.5"/>
+          <path d="M8 8l6 6M14 8l-6 6" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="fs-popup-title" id="popupTitle">Can't be emulated</div>
+      <div class="fs-popup-desc" id="popupDesc">This game is too recent to emulate legally.</div>
+
+      <!-- PC DEAL TRACKER -->
+      <div id="dealSection" style="display:none;">
+        <div class="fs-section-label">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1l1.2 3h3l-2.5 1.8 1 3L6 7.2 3.3 8.8l1-3L1.8 4h3z" fill="#fbbf24"/></svg>
+          Live prices via CheapShark
+        </div>
+        <div id="dealRating"></div>
+        <div id="dealHistory"></div>
+        <div id="dealRows"><div class="deal-loading"><div class="deal-spinner"></div>Checking live prices...</div></div>
+      </div>
+
+      <!-- CONSOLE STORE LINKS -->
+      <div id="storeSection" style="display:none;">
+        <div class="fs-section-label">Official stores</div>
+        <div id="storeLinks"></div>
+      </div>
+
+      <button class="fs-popup-close" id="popupCloseBtn">← Back to browsing</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="privacy.html">Privacy Policy</a>
+  &nbsp;·&nbsp;
+  © 2026 EmuEasy. All guides are for legal emulation only.
+</footer>
+
+<script src="js/config.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+// ============================================================
+// STATE
+// ============================================================
+var activeTab = 'popular';
+var activeAlpha = 'A';
+var currentGames = [];
+var searchTimer = null;
+var RETRO_PLAT_IDS = [83,79,49,105,11,27,26,16,15,8,9,80,14,18];
+
+// ============================================================
+// TAB BUTTONS — wired up via addEventListener (no inline onclick)
+// ============================================================
+var tabIds = ['popular','az','snes','nes','gba','n64','ps1','ps2','nds','gamecube','wii'];
+tabIds.forEach(function(id) {
+  var btn = document.getElementById('tab-' + id);
+  if (btn) {
+    btn.addEventListener('click', function() { setTab(id, btn); });
+  }
+});
+document.getElementById('navPopular').addEventListener('click', function() {
+  setTab('popular', document.getElementById('tab-popular'));
+});
+document.getElementById('navAZ').addEventListener('click', function() {
+  setTab('az', document.getElementById('tab-az'));
+});
+
+function setTab(tab, btn) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  loadGames(tab);
+}
+
+// ============================================================
+// SKELETON
+// ============================================================
+function renderSkeletons() {
+  var html = '';
+  for (var i = 0; i < 12; i++) {
+    html += '<div class="game-card" style="pointer-events:none;">'
+      + '<div class="card-thumb-placeholder skel" style="aspect-ratio:3/4;"></div>'
+      + '<div class="card-body">'
+      + '<div class="skel" style="height:10px;width:80%;margin-bottom:6px;border-radius:3px;"></div>'
+      + '<div class="skel" style="height:9px;width:50%;border-radius:3px;"></div>'
+      + '</div></div>';
+  }
+  document.getElementById('gameGrid').innerHTML = html;
+}
+
+// ============================================================
+// RENDER GAMES — onclick uses addEventListener not inline
+// ============================================================
+function renderGames(games) {
+  currentGames = games;
+  var grid = document.getElementById('gameGrid');
+  if (!games.length) {
+    grid.innerHTML = '<p style="color:var(--text3);font-size:13px;grid-column:1/-1;padding:2rem 0;">No games found.</p>';
+    return;
+  }
+
+  var html = '';
+  games.forEach(function(g) {
+    var modern = isModernGame(g);
+    var info = getEmuInfo(g.platforms);
+    var label = getPlatLabel(g.platforms);
+    var yr = g.released ? g.released.slice(0,4) : '';
+    var imgHtml = g.background_image
+      ? '<img class="card-thumb" src="' + g.background_image + '" alt="' + g.name.replace(/"/g,'') + '" loading="lazy" onerror="this.outerHTML=\'<div class=card-thumb-placeholder></div>\'">'
+      : '<div class="card-thumb-placeholder"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="4" y="10" width="24" height="16" rx="3" fill="#2a2a2a"/></svg></div>';
+    var xBadge = modern
+      ? '<div class="modern-x-badge"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2L2 8" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg></div>'
+      : '';
+    var emuBadge = modern
+      ? '<span class="card-emu-modern">❌ Modern</span>'
+      : '<span class="card-emu">' + info.emu + '</span>';
+    var overlayLabel = modern ? '❌ Buy officially' : 'Start setup';
+    var overlayStyle = modern ? 'style="background:var(--red);"' : '';
+
+    html += '<div class="game-card' + (modern ? ' modern' : '') + '" data-id="' + g.id + '" data-modern="' + (modern ? '1' : '0') + '">'
+      + imgHtml + xBadge
+      + '<div class="card-body">'
+      + '<div class="card-title">' + g.name + '</div>'
+      + '<div class="card-row">'
+      + '<span class="card-console">' + (modern ? 'Modern' : label) + (yr ? ' · ' + yr : '') + '</span>'
+      + emuBadge
+      + '</div></div>'
+      + '<div class="card-overlay"><button class="overlay-btn" ' + overlayStyle + '>' + overlayLabel + '</button></div>'
+      + '</div>';
+  });
+
+  grid.innerHTML = html;
+
+  // Wire up click events AFTER rendering
+  grid.querySelectorAll('.game-card').forEach(function(card) {
+    card.addEventListener('click', function() {
+      var id = parseInt(this.getAttribute('data-id'));
+      var modern = this.getAttribute('data-modern') === '1';
+      if (modern) {
+        showModernPopup(id);
+      } else {
+        openGame(id);
+      }
+    });
+  });
+}
+
+// ============================================================
+// FETCH GAMES
+// ============================================================
+async function loadGames(tab) {
+  renderSkeletons();
+  var titles = {
+    popular:'Popular retro games', az:'A–Z', snes:'Super Nintendo (SNES)',
+    nes:'NES', gba:'Game Boy Advance', n64:'Nintendo 64', ps1:'PlayStation 1',
+    ps2:'PlayStation 2', nds:'Nintendo DS', gamecube:'GameCube', wii:'Wii'
+  };
+  document.getElementById('sectionTitle').textContent = titles[tab] || 'Games';
+
+  if (tab === 'az') {
+    document.getElementById('alphaSection').style.display = 'block';
+    buildAlpha();
+    await loadAlpha(activeAlpha);
+    return;
+  }
+  document.getElementById('alphaSection').style.display = 'none';
+
+  var platIds = tab === 'popular' ? RETRO_PLAT_IDS : (CONSOLE_PLATFORM_IDS[tab] || RETRO_PLAT_IDS);
+  try {
+    var res;
+    if (tab === 'popular') {
+      // Randomize popular: random ordering + random page + random platform focus
+      var orderings = ['-rating', '-added', '-released', '-metacritic'];
+      var ordering = orderings[Math.floor(Math.random() * orderings.length)];
+      var page = Math.floor(Math.random() * 8) + 1;
+      // Sometimes focus on a specific retro platform for variety
+      var platformGroups = [
+        RETRO_PLAT_IDS,
+        [83,79,49],        // Nintendo classics
+        [16,18,15],        // PlayStation
+        [27,26,8,9],       // Handhelds
+        [105,11],          // GameCube/Wii
+        RETRO_PLAT_IDS,    // All (weighted higher)
+        RETRO_PLAT_IDS,
+      ];
+      var plats = platformGroups[Math.floor(Math.random() * platformGroups.length)];
+      res = await fetch(rawgUrl('/games?page_size=24&ordering=' + ordering + '&platforms=' + plats.join(',') + '&page=' + page));
+    } else {
+      res = await fetch(rawgUrl('/games?page_size=24&ordering=-rating&platforms=' + platIds.join(',')));
+    }
+    var data = await res.json();
+    renderGames(data.results || []);
+  } catch(e) {
+    renderGames(demoGames());
+  }
+}
+
+async function loadAlpha(letter) {
+  activeAlpha = letter;
+  document.querySelectorAll('.alpha-btn').forEach(function(b) {
+    b.classList.toggle('active', b.textContent === letter);
+  });
+  renderSkeletons();
+  try {
+    var res = await fetch(rawgUrl('/games?page_size=24&ordering=name&search=' + letter + '&platforms=' + RETRO_PLAT_IDS.join(',')));
+    var data = await res.json();
+    var filtered = (data.results || []).filter(function(g) { return g.name.toUpperCase().startsWith(letter); });
+    renderGames(filtered.length ? filtered : (data.results || []));
+  } catch(e) {
+    renderGames(demoGames());
+  }
+}
+
+function buildAlpha() {
+  var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  document.getElementById('alphaRow').innerHTML = letters.map(function(l) {
+    return '<button class="alpha-btn' + (l === activeAlpha ? ' active' : '') + '">' + l + '</button>';
+  }).join('');
+  document.querySelectorAll('.alpha-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { loadAlpha(this.textContent); });
+  });
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+document.getElementById('searchInput').addEventListener('input', function() {
+  handleSearch(this.value);
+});
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim().length > 1) {
+    window.location.href = 'pages/search.html?q=' + encodeURIComponent(this.value.trim());
+  }
+});
+document.getElementById('searchClear').addEventListener('click', clearSearch);
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.search-box')) closeDrop();
+});
+
+function handleSearch(val) {
+  clearTimeout(searchTimer);
+  var clear = document.getElementById('searchClear');
+  var drop = document.getElementById('searchDrop');
+  if (val.length < 2) {
+    drop.style.display = 'none';
+    clear.style.display = 'none';
+    return;
+  }
+  clear.style.display = 'flex';
+  var hint = document.getElementById('searchHint');
+  if (hint) hint.style.display = 'block';
+  searchTimer = setTimeout(function() { fetchDrop(val); }, 350);
+}
+
+async function fetchDrop(q) {
+  var drop = document.getElementById('searchDrop');
+  drop.style.display = 'block';
+  drop.innerHTML = '<div style="padding:.75rem 1rem;font-size:13px;color:var(--text3)">Searching...</div>';
+  try {
+    var res = await fetch(rawgUrl('/games?search=' + encodeURIComponent(q) + '&page_size=8&search_precise=false'));
+    var data = await res.json();
+    var results = data.results || [];
+    if (!results.length) {
+      drop.innerHTML = '<div style="padding:.75rem 1rem;font-size:13px;color:var(--text3)">No results found — <a href="pages/search.html?q=' + encodeURIComponent(q) + '" style="color:var(--accent)">try full search</a></div>';
+      return;
+    }
+    // Merge into currentGames
+    results.forEach(function(r) {
+      if (!currentGames.find(function(g) { return g.id === r.id; })) currentGames.push(r);
+    });
+    var html = '';
+    results.forEach(function(g) {
+      var modern = isModernGame(g);
+      var info = getEmuInfo(g.platforms);
+      var label = getPlatLabel(g.platforms);
+      var yr = g.released ? g.released.slice(0,4) : '';
+      var imgHtml = g.background_image
+        ? '<img class="drop-thumb" src="' + g.background_image + '" alt="" onerror="this.style.background=\'var(--bg4)\'">'
+        : '<div class="drop-thumb"></div>';
+      html += '<div class="drop-item" data-id="' + g.id + '" data-modern="' + (modern ? '1' : '0') + '">'
+        + imgHtml
+        + '<div class="drop-info">'
+        + '<div class="drop-name">' + g.name + (modern ? ' ❌' : '') + '</div>'
+        + '<div class="drop-meta">' + (modern ? 'Too modern to emulate' : label) + (yr ? ' · ' + yr : '') + '</div>'
+        + '</div>'
+        + '<span class="drop-badge ' + (modern ? 'badge-red' : 'badge-accent') + '">' + (modern ? 'Modern' : info.emu) + '</span>'
+        + '</div>';
+    });
+    drop.innerHTML = html;
+    // Add "See all results" footer
+    var seeAll = document.createElement('div');
+    seeAll.style.cssText = 'padding:.6rem .85rem;font-size:12px;color:var(--accent);cursor:pointer;border-top:.5px solid var(--border);text-align:center;font-weight:500;';
+    seeAll.textContent = 'See all results for "' + q + '" →';
+    seeAll.addEventListener('click', function() {
+      window.location.href = 'pages/search.html?q=' + encodeURIComponent(q);
+    });
+    drop.appendChild(seeAll);
+
+    drop.querySelectorAll('.drop-item').forEach(function(item) {
+      item.addEventListener('click', function() {
+        var id = parseInt(this.getAttribute('data-id'));
+        var modern = this.getAttribute('data-modern') === '1';
+        closeDrop();
+        if (modern) {
+          showModernPopup(id);
+        } else {
+          openGame(id);
+        }
+      });
+    });
+  } catch(e) {
+    drop.innerHTML = '<div style="padding:.75rem 1rem;font-size:13px;color:var(--text3)">Add your RAWG API key in js/config.js to enable live search</div>';
+  }
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  var hint = document.getElementById('searchHint');
+  if (hint) hint.style.display = 'none';
+  closeDrop();
+}
+function closeDrop() {
+  document.getElementById('searchDrop').style.display = 'none';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function openGame(id) {
+  var game = currentGames.find(function(g) { return g.id === id; });
+  if (game) {
+    try { sessionStorage.setItem('emueasy_game', JSON.stringify(game)); } catch(e) {}
+  }
+  window.location.href = 'pages/game.html?id=' + id;
+}
+
+// ============================================================
+// MODERN POPUP
+// ============================================================
+async function showModernPopup(id) {
+  var g = currentGames.find(function(x) { return x.id === id; });
+  if (!g) g = { id: id, name: 'This game', background_image: null, platforms: [] };
+
+  var plats = (g.platforms || []).map(function(p) { return p.id || p; });
+  var isPC = plats.includes(4) || plats.length === 0;
+  var hasConsole = plats.some(function(id) { return [1,186,4,187,7].includes(id); });
+
+  document.getElementById('popupTitle').textContent = g.name + " — can't be emulated";
+  document.getElementById('popupDesc').textContent = g.name + ' is too recent to emulate legally. We can\'t guide you to ROMs for modern titles — but here\'s where to get it.';
+
+  var img = document.getElementById('popupImg');
+  if (g.background_image) { img.src = g.background_image; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+
+  // Console store links
+  var storeSection = document.getElementById('storeSection');
+  var storeLinksDiv = document.getElementById('storeLinks');
+  storeSection.style.display = 'block';
+  storeLinksDiv.innerHTML = buildStoreLinks(g);
+
+  // PC deal tracker
+  // Always show CheapShark deal tracker for ALL modern games
+  var dealSection = document.getElementById('dealSection');
+  dealSection.style.display = 'block';
+  document.getElementById('dealRows').innerHTML = '<div class="deal-loading"><div class="deal-spinner"></div>Checking prices across 30+ stores...</div>';
+  document.getElementById('dealRating').innerHTML = '';
+  document.getElementById('dealHistory').innerHTML = '';
+
+  // Open overlay
+  document.getElementById('modernOverlay').classList.add('open');
+
+  // Always fetch CheapShark deals
+  var deals = await fetchCheapSharkDeals(g.name);
+  renderDeals(deals);
+}
+
+function renderDeals(data) {
+  if (!data || !data.deals || !data.deals.length) {
+    document.getElementById('dealRows').innerHTML =
+      '<div style="font-size:12px;color:var(--text3);padding:.5rem 0;line-height:1.7;">'
+      + '<strong style="color:var(--text2);">To activate live prices:</strong><br>'
+      + 'Register your domain at <a href="https://www.cheapshark.com/api" target="_blank" style="color:var(--accent)">cheapshark.com/api</a> '
+      + 'to enable the live deal tracker. Until then, use the official store links above.'
+      + '</div>';
+    return;
+  }
+  var low = data.cheapestPrice;
+  var current = data.deals[0].price;
+  var rating = getDealRating(current, low);
+
+  document.getElementById('dealRating').innerHTML =
+    '<div class="deal-rating" style="background:' + rating.color + '22;color:' + rating.color + ';border:.5px solid ' + rating.color + '44;">' + rating.label + '</div>';
+
+  if (low && low > 0) {
+    var dateStr = data.cheapestDate ? ' · ' + new Date(data.cheapestDate * 1000).toLocaleDateString('en-US', {month:'short',year:'numeric'}) : '';
+    document.getElementById('dealHistory').innerHTML =
+      '<div class="deal-history">Historical low: <strong>$' + low.toFixed(2) + '</strong>' + dateStr + '</div>';
+  }
+
+  var html = '';
+  data.deals.forEach(function(d) {
+    var pct = d.savings > 0 ? Math.round(d.savings) : 0;
+    var priceStr = d.price === 0 ? 'FREE' : '$' + d.price.toFixed(2);
+    html += '<a class="deal-row" href="' + d.dealUrl + '" target="_blank" rel="noopener">'
+      + '<div class="deal-left">'
+      + '<div class="deal-store-icon" style="background:' + d.storeColor + ';">' + d.storeLogo + '</div>'
+      + '<span class="deal-store-name">' + d.storeName + '</span>'
+      + '</div>'
+      + '<div class="deal-right">'
+      + (d.retailPrice > d.price ? '<span class="deal-original">$' + d.retailPrice.toFixed(2) + '</span>' : '')
+      + '<span class="deal-price' + (d.price === 0 ? ' free' : '') + '">' + priceStr + '</span>'
+      + (pct > 0 ? '<span class="deal-pct">-' + pct + '%</span>' : '')
+      + '</div></a>';
+  });
+  document.getElementById('dealRows').innerHTML = html;
+}
+
+function closePopup() {
+  document.getElementById('modernOverlay').classList.remove('open');
+}
+document.getElementById('popupCloseBtn').addEventListener('click', closePopup);
+document.getElementById('modernOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closePopup();
+});
+
+// ============================================================
+// DEMO GAMES (used when no API key)
+// ============================================================
+function demoGames() {
+  var all = [
+    {id:1,   name:'Zelda: Ocarina of Time',  released:'1998-11-23', background_image:null, platforms:[{id:49}]},
+    {id:2,   name:'Super Mario World',        released:'1990-11-21', background_image:null, platforms:[{id:79}]},
+    {id:3,   name:'Pokémon FireRed',          released:'2004-01-29', background_image:null, platforms:[{id:27}]},
+    {id:4,   name:'Final Fantasy VII',        released:'1997-01-31', background_image:null, platforms:[{id:16}]},
+    {id:5,   name:'Super Mario 64',           released:'1996-06-23', background_image:null, platforms:[{id:49}]},
+    {id:6,   name:'Crash Bandicoot',          released:'1996-09-09', background_image:null, platforms:[{id:16}]},
+    {id:7,   name:'Sonic the Hedgehog',       released:'1991-06-23', background_image:null, platforms:[{id:83}]},
+    {id:99,  name:'GTA VI',                   released:'2025-05-26', background_image:null, platforms:[{id:4},{id:187}]},
+    {id:9,   name:'Metroid Fusion',           released:'2002-11-17', background_image:null, platforms:[{id:27}]},
+    {id:10,  name:'Tony Hawk Pro Skater 2',   released:'2000-09-20', background_image:null, platforms:[{id:16}]},
+    {id:11,  name:'Donkey Kong Country',      released:'1994-11-21', background_image:null, platforms:[{id:79}]},
+    {id:98,  name:'Tomodachi Life 2',         released:'2025-07-11', background_image:null, platforms:[{id:7}]},
+  ];
+  // Shuffle so popular section shows different games each reload
+  for (var i = all.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = all[i]; all[i] = all[j]; all[j] = tmp;
+  }
+  return all;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadGames('popular');
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
